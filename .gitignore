@@ -1,0 +1,28 @@
+# Node / server runtime
+node_modules/
+server/data/*.sqlite
+server/data/*.sqlite-*
+server/data/*.db
+.env
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+*.apk.idsig
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+
+
+# Rahasia dan hasil build
+server/keys/
+.env
+*.keystore
+*.jks
+*.apk

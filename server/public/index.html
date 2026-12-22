@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e2138">
+  <title>GAMARASA · Peta Estafet Nusantara BOTOL ARUS</title>
+  <meta name="description" content="Peta Estafet Nusantara GAMARASA: lacak perjalanan laporan warga dari pulau tanpa sinyal melalui kurir tanpa sadar sampai terbit di kota.">
+  <link rel="icon" type="image/png" href="/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="/styles.css?v=2">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="GAMARASA Botol Arus">
+      <img src="/icon.png" alt="" class="brand-mark">
+      <span class="brand-text">
+        <strong>GAMARASA</strong>
+        <small>Peta Estafet Nusantara</small>
+      </span>
+    </a>
+    <div class="top-actions">
+      <span class="live-pill" id="serverPill"><i></i><span>Menghubungkan…</span></span>
+      <a class="btn btn-ghost" href="/app/">Buka aplikasi</a>
+      <button class="btn btn-ghost" id="moderationBtn" type="button">
+        Moderasi
+        <span class="badge-dot" id="pendingBadge" hidden>0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">DTN STORE–CARRY–FORWARD · ZERO-KNOWLEDGE RELAY</span>
+        <h1>Setiap botol punya jejak.<br><em>Setiap hop punya arti.</em></h1>
+        <p class="lede">Laporan dari pulau tanpa sinyal dititipkan ke penumpang kapal, kurir, dan pelajar perantau. Mereka membawanya tanpa bisa membaca isinya. Saat salah satu tiba di pelabuhan bersinyal, botol terunggah ke GAMARASA.</p>
+        <div class="hero-tags">
+          <span>Simpan</span><b>→</b><span>Bawa</span><b>→</b><span>Teruskan</span><b>→</b><span>Terbit</span>
+        </div>
+      </div>
+      <div class="hero-panel">
+        <div class="panel-head">
+          <span>Jejak hari ini</span>
+          <span class="mono" id="serverTime">—</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat"><strong id="statReceived">—</strong><span>Bundle diterima</span></div>
+          <div class="stat"><strong id="statPublished">—</strong><span>Laporan terbit</span></div>
+          <div class="stat"><strong id="statDuplicates">—</strong><span>Salinan ganda dicegah</span></div>
+          <div class="stat"><strong id="statPending">—</strong><span>Menunggu moderasi</span></div>
+        </div>
+        <div class="panel-foot">
+          <span class="pulse-dot"></span>
+          <span id="protocolNote">Protokol v1 · X25519 + AES-256-GCM · Ed25519</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="map-section" aria-labelledby="mapTitle">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">PETA ESTAFET</span>
+          <h2 id="mapTitle">Rute yang ditempuh botol, bukan rute kapal</h2>
+        </div>
+        <div class="legend" aria-label="Legenda peta">
+          <span><i class="dot origin"></i>Pulau asal</span>
+          <span><i class="dot transit"></i>Koridor transit</span>
+          <span><i class="line"></i>Jejak estafet</span>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <div id="map" role="application" aria-label="Peta Indonesia dengan jejak estafet laporan warga"></div>
+        <div class="map-fallback" id="mapFallback" hidden>
+          <strong>Peta interaktif belum termuat.</strong>
+          <span>Daftar laporan dan jejak hop di bawah tetap dapat dibaca.</span>
+        </div>
+        <div class="map-caption">Koridor digambar dari pusat wilayah kasar. Tidak ada koordinat GPS presisi atau identitas perangkat di dalam bundle.</div>
+      </div>
+    </section>
+
+    <section class="lower">
+      <div class="feed-col">
+        <div class="section-head feed-head">
+          <div>
+            <span class="eyebrow">LAPORAN DARI LAUT</span>
+            <h2>Suara yang akhirnya tiba</h2>
+          </div>
+          <div class="filters" id="filters" role="tablist" aria-label="Filter kategori laporan"></div>
+        </div>
+        <div class="report-grid" id="reports" aria-live="polite"></div>
+        <div class="empty" id="emptyReports" hidden>
+          <strong>Belum ada laporan yang terbit.</strong>
+          <span>Jalankan <code>npm run seed</code> di folder server untuk mengisi data demo, atau unggah laporan dari aplikasi Android.</span>
+        </div>
+      </div>
+
+      <aside class="side-col">
+        <article class="card how">
+          <span class="eyebrow light">BAGAIMANA INI BEKERJA</span>
+          <h3>Botol tidak dikirim lewat sinyal.</h3>
+          <ol class="steps">
+            <li>
+              <span class="step-no">01</span>
+              <div><strong>Dibuat di pulau blank spot</strong><p>Pesan dikompresi, dienkripsi, ditandatangani, lalu diberi jatah 8 salinan.</p></div>
+            </li>
+            <li>
+              <span class="step-no">02</span>
+              <div><strong>Dititipkan lewat BLE + Wi-Fi Direct</strong><p>Dua ponsel yang berdekatan bertukar daftar Bloom filter, lalu membelah jatah salinan.</p></div>
+            </li>
+            <li>
+              <span class="step-no">03</span>
+              <div><strong>Dibawa tanpa bisa dibaca</strong><p>Relay hanya melihat amplop terenkripsi. Isi pesan tidak pernah singgah di memori mereka dalam bentuk terbuka.</p></div>
+            </li>
+            <li>
+              <span class="step-no">04</span>
+              <div><strong>Terunggah di pelabuhan transit</strong><p>Gateway mengirim ke GAMARASA lewat HTTPS. Salinan ganda dibuang berdasarkan <code>bundle_id</code>.</p></div>
+            </li>
+          </ol>
+        </article>
+
+        <article class="card note">
+          <div class="note-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M9 7h6l2 4v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-7l2-4Z"/><path d="M7 14h10"/></svg>
+          </div>
+          <div>
+            <strong>Pelengkap, bukan pengganti.</strong>
+            <p>BOTOL ARUS adalah lapisan komunikasi asinkron toleran tunda. Untuk keadaan darurat real-time di laut, radio maritim dan satelit tetap jalur utama.</p>
+          </div>
+        </article>
+
+        <article class="card ownership">
+          <h3>Yang tidak dilihat kurir</h3>
+          <dl>
+            <div><dt>Isi pesan</dt><dd>Terenkripsi AEAD</dd></div>
+            <div><dt>Nama pengirim</dt><dd>Ada di dalam payload</dd></div>
+            <div><dt>Lokasi presisi</dt><dd>Tidak pernah dikirim</dd></div>
+            <div><dt>Penerima pribadi</dt><dd>Hash pseudonim + kunci publik</dd></div>
+          </dl>
+        </article>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <strong>BOTOL ARUS</strong> · lapisan empati untuk wilayah yang terisolasi sinyal.
+    </div>
+    <div class="footer-meta">
+      <span>GAMARASA · Peta Estafet Nusantara</span>
+      <span id="keyFingerprint">Kunci server: —</span>
+    </div>
+  </footer>
+
+  <dialog id="moderationDialog" class="moderation">
+    <div class="modal-head">
+      <div>
+        <span class="eyebrow">PANEL RELAWAN</span>
+        <h2>Moderasi laporan</h2>
+      </div>
+      <button class="icon-btn" id="closeModeration" type="button" aria-label="Tutup">✕</button>
+    </div>
+    <p class="modal-desc">Laporan bertanda masuk antrean ini. Tinjau isinya, lalu terbitkan atau tolak. Token admin tidak disimpan di server browser ini.</p>
+    <form id="tokenForm" class="token-form">
+      <label for="adminToken">Token admin</label>
+      <div class="token-row">
+        <input id="adminToken" type="password" autocomplete="current-password" placeholder="ADMIN_TOKEN">
+        <button class="btn btn-primary" type="submit">Buka antrean</button>
+      </div>
+      <small>Default pengembangan: <code>gamarsa-dev-admin</code></small>
+    </form>
+    <div id="moderationMsg" class="modal-msg" hidden></div>
+    <div id="moderationList" class="moderation-list"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/app.js?v=2"></script>
+</body>
+</html>

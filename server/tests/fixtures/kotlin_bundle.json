@@ -1,0 +1,32 @@
+{
+  "server_public_key": "FsdxpRsbf+OgVUwSvOncBM8dI+h8Qi15trFm2ShKeDI=",
+  "bundle": {
+    "ciphertext": "JQr1eyk8PnzhvChD4b2N443tvKntWnQDXCEzwNeIrQQR2a4c1+G7bxe1zeGJXdACz7ICrN6x3HWte2LKV1Sf+IczOoWsmvkOxTk1n/19QghWeswL/CQzXzqR8Zqf5G+81KYLV4dOpk+cHtQniQ4JwMPYtoCzUGORW6y7T9D1uaEAZzmM3Mc9/he8T1njx/bGvSqA2tNsnrWnzvzfsoc2ND5M1iB/f3Xx79yinl1qWvaPA/uarfNWUmMeYZUiAj0WpzuSRxZWmcjJ2Iu764xYblWnR9ZoS+Y6K05oZIDBmnGLmxU7FfciIw==",
+    "signature": "8fcfoBGPaRZY8JutPkXXFJ7GKqlJul12DXyWQhfVeIWFw79Xiwsrl5clM2SRG8834qkRr36w6RFCk98rLO+wDA==",
+    "ttl_expiry": 1798491154,
+    "hop_log": [
+      {
+        "corridor": "biak",
+        "ts": 1797886354
+      },
+      {
+        "corridor": "sorong",
+        "ts": 1797886954
+      }
+    ],
+    "created_at": 1797886354,
+    "payload_alg": "X25519-HKDF-SHA256-AES-256-GCM",
+    "nonce": "Fr79YkT/iI5UCdy9",
+    "ephemeral_public_key": "LqCWVqZEZv7tMU7hsYcucQPAazgTHOsFsJCKRmyl3V4=",
+    "signer_public_key": "78Ph23M6wAjld17PyEvbaFByHYVtMU3jLIDipN7wwVs=",
+    "v": 1,
+    "bundle_id": "63003ece71efa91bce33e3d2ef29eb23318bad64877b0782cfb354cc782b048c",
+    "pow": "1ydo",
+    "copy_quota": 8,
+    "priority_tier": 2,
+    "payload_size": 216,
+    "channel_type": "PUBLIC_REPORT",
+    "recipient_hash": "39c5c83a2523ca3693c9a81aab990331245f4a52f9384c3febdbefbc0dfe7d95"
+  },
+  "notice": "Dibuat oleh BundleFactoryTest; dipakai tests/interop.test.js"
+}

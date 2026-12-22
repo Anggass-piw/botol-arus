@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BOTOL ARUS</string>
+    <string name="sailing_channel_name">Mode Berlayar</string>
+    <string name="sailing_channel_description">Notifikasi saat BOTOL ARUS menjadi kurir pasif.</string>
+</resources>

@@ -1,0 +1,80 @@
+{
+  "notice": "Dibuat oleh server/scripts/make-fixtures.js untuk menguji interoperabilitas Node -> Kotlin.",
+  "now": 1760000000,
+  "server_public_key": "FsdxpRsbf+OgVUwSvOncBM8dI+h8Qi15trFm2ShKeDI=",
+  "signer_public_key": "3mxpfB+Qgkw3Sk69TtZYdrL325CwtDKth9NmPgylde4=",
+  "public_bundle": {
+    "v": 1,
+    "bundle_id": "93f72a6859be8f5b6a9ef4652dff9947b1cb3e966fcc61fa7835f012384e8396",
+    "channel_type": "PUBLIC_REPORT",
+    "priority_tier": 2,
+    "ttl_expiry": 1760604800,
+    "created_at": 1760000000,
+    "recipient_hash": "39c5c83a2523ca3693c9a81aab990331245f4a52f9384c3febdbefbc0dfe7d95",
+    "payload_alg": "X25519-HKDF-SHA256-AES-256-GCM",
+    "ephemeral_public_key": "gK46YBqJmw72KsQQSBftrpaihitXyJiTB8I1sTCu9lM=",
+    "nonce": "6IKS0Yh1jurK/yBv",
+    "signer_public_key": "3mxpfB+Qgkw3Sk69TtZYdrL325CwtDKth9NmPgylde4=",
+    "ciphertext": "G+SGA9fPn08xrmi/T2T415iHXUd24hMmGR7qUlZD4TNI7aypa1dNj+jlFkqd4ZpsoXMOKmhZ6E2wmtsjM0rZYNVaIojycsv06pJyLlwxWdYNRmj6nAFIY4dA4RgkpIkA6TPi7fUohymY+cwkD5Tm+ZJwxKT3vrErhMMRcb7S5qU7wFaiQu3RL4CPg5afpM1tf/3st9Gv1rTRcYxeCQW9aNfhbd8JDEbVYFpbKpCcnoVJ/+jrTprvjjBgyvb9RdQ8WM9pYtCVCmpKV+aVWyfCBiqUC17LghJlTcg+DLne6kX26Lm4QqxPzggv8KdT0hR8+KWgYWavqNZICSSTtzc8WzxNeWuR/AnRAJ8=",
+    "payload_size": 250,
+    "pow": "5fb",
+    "signature": "Bzv5t9lybY4UOeFIh088d3OAg5q0rZmzXeJuhGPt4Leb96rPnt9vG4lFhYoTz/Q5duK8BD9QC9RQ57ZJD2faBw==",
+    "copy_quota": 8,
+    "hop_log": [
+      {
+        "corridor": "karimunjawa",
+        "ts": 1760000000
+      },
+      {
+        "corridor": "jepara",
+        "ts": 1760043200
+      },
+      {
+        "corridor": "semarang",
+        "ts": 1760129600
+      }
+    ]
+  },
+  "public_plaintext": {
+    "kind": "report",
+    "category": "LOGISTIK",
+    "title": "Fixture lintas bahasa dari Node",
+    "text": "Laporan ini dibuat oleh skrip Node.js dan harus bisa diverifikasi oleh BundleFactory di Kotlin.",
+    "action": "Tidak ada aksi. Ini data uji.",
+    "alias": "Penguji Node"
+  },
+  "private": {
+    "recipient_public_key": "i9NE6Escnx0zK2okXHI9lEpHtpiGITZhE3+Qxe6QNwo=",
+    "recipient_private_key": "8N+HbpBoyf0t1gsqbBzj4RjnBvmW2vXBldeNt2TlpVs=",
+    "recipient_hash": "01eaa733094c81726bc740e79290483b36e85d8d8ae33f3add4d8a870abf488d",
+    "plaintext": "{\"kind\":\"text\",\"title\":\"Fixture pribadi dari Node\",\"text\":\"Hanya kunci privat penerima yang bisa membuka pesan ini.\",\"alias\":\"Pengirim Node\",\"reply_to\":\"BA1fixture\"}",
+    "bundle": {
+      "v": 1,
+      "bundle_id": "1d09d728998d5a9a3e919647695a9805de50b1b272ba2d9b86b7a955561227e1",
+      "channel_type": "PRIVATE",
+      "priority_tier": 2,
+      "ttl_expiry": 1760604800,
+      "created_at": 1760000000,
+      "recipient_hash": "01eaa733094c81726bc740e79290483b36e85d8d8ae33f3add4d8a870abf488d",
+      "payload_alg": "X25519-HKDF-SHA256-AES-256-GCM",
+      "ephemeral_public_key": "VbD4knyGpLoGE0pgHyVbQf5+eMexupPytNqzQAVo6HQ=",
+      "nonce": "9BagJAulcP5R36qh",
+      "signer_public_key": "3mxpfB+Qgkw3Sk69TtZYdrL325CwtDKth9NmPgylde4=",
+      "ciphertext": "AiXKJrJyq6EB0MQ/kzqpD2lycV+V3P4tnIJEPb4qJ47uC/L+8u2Yy1gKx1HH3UJigL22EMD0Me0HpMe5rPwnWmW/N8kJ///D2JzVwGMZXIScMz7tXTP7/Atb3tABUAt8NTUvLG0zATDF8vVbKaXecgiG/tZ+01EFClWTslWINDPES3UEJtzgOwjp/4Utfkp3zSvDSaXuEXFxP+taPsisdNr+kF4/46jNHVj6wxoWpEh+TVQO+w==",
+      "payload_size": 165,
+      "pow": "",
+      "signature": "QpMRM/AdRJdF61TFw5Pi/6XnejT9lIFsR9h0yTh0qD/Jsg0wrTjWrGaoPlIr+L0kJJeSoj/L+uIyvzczdLTZAw==",
+      "copy_quota": 8,
+      "hop_log": [
+        {
+          "corridor": "sabu",
+          "ts": 1760000000
+        },
+        {
+          "corridor": "kupang",
+          "ts": 1760032400
+        }
+      ]
+    }
+  }
+}

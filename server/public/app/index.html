@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B192C">
+  <title>BOTOL ARUS — Titipkan pesan lewat arus</title>
+  <meta name="description" content="BOTOL ARUS: aplikasi pesan toleran tunda untuk pulau tanpa sinyal. Botol terenkripsi dibawa kapal dan kurir, lalu terbit di GAMARASA.">
+  <link rel="icon" type="image/svg+xml" href="/app/botol-arus-mark.svg">
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin>
+  <link rel="stylesheet" href="/app/app.css?v=1">
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke konten</a>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/peta" aria-label="BOTOL ARUS, ke Peta">
+        <span class="brand-mark" data-logo aria-hidden="true"></span>
+        <span class="brand-word">BOTOL <span>ARUS</span></span>
+      </a>
+      <div class="topbar-actions">
+        <div class="status-pill" id="relayPill" role="status" aria-live="polite" data-state="idle">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text" id="relayPillText">Menghubungkan…</span>
+        </div>
+        <button class="icon-btn" id="infoBtn" type="button" aria-label="Info jaringan dan notifikasi" aria-haspopup="dialog" aria-expanded="false">
+          <span data-icon="bell"></span>
+          <span class="notif-dot" id="infoDot" hidden aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="main">
+
+    <!-- ============================ PETA ============================ -->
+    <section class="view" id="view-peta" data-view="peta" aria-labelledby="title-peta">
+      <div class="view-head">
+        <span class="eyebrow">PETA ESTAFET</span>
+        <h1 id="title-peta">Jejak botol di arus.</h1>
+        <p class="lede">Laporan warga berjalan hop demi hop lewat kapal, kurir, dan pelajar perantau. Ketuk laporan untuk melihat rutenya.</p>
+      </div>
+
+      <div class="stat-row" aria-label="Ringkasan hari ini">
+        <div class="mini-stat">
+          <strong id="statReceived">—</strong>
+          <span>Bundle diterima</span>
+        </div>
+        <div class="mini-stat">
+          <strong id="statPublished">—</strong>
+          <span>Laporan terbit</span>
+        </div>
+        <div class="mini-stat">
+          <strong id="statDuplicates">—</strong>
+          <span>Duplikat dicegah</span>
+        </div>
+      </div>
+
+      <div class="card map-card">
+        <div class="map-legend" aria-hidden="true">
+          <span><i class="legend-dot island"></i>Pulau asal</span>
+          <span><i class="legend-dot transit"></i>Koridor transit</span>
+          <span><i class="legend-line"></i>Jejak estafet</span>
+        </div>
+        <div id="map" class="map" role="application" aria-label="Peta Indonesia dengan jejak estafet laporan warga"></div>
+        <div class="map-fallback" id="mapFallback" hidden>
+          <strong>Peta interaktif belum termuat.</strong>
+          <span>Daftar laporan dan jejak hop di bawah tetap dapat dibaca.</span>
+        </div>
+        <p class="map-caption">Koridor digambar dari pusat wilayah kasar. Tidak ada koordinat GPS presisi atau identitas perangkat di dalam bundle.</p>
+      </div>
+
+      <div class="section-bar">
+        <div>
+          <span class="eyebrow">LAPORAN DARI LAUT</span>
+          <h2>Suara yang akhirnya tiba</h2>
+        </div>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter kategori laporan"></div>
+      <div class="report-list" id="reports" aria-live="polite"></div>
+      <div class="empty card" id="emptyReports" hidden>
+        <span class="empty-icon" data-icon="inbox"></span>
+        <strong>Belum ada laporan yang terbit.</strong>
+        <span>Jalankan <code>npm run seed</code> di folder server untuk mengisi data demo, atau kirim laporan lewat tab Buat Botol.</span>
+      </div>
+    </section>
+
+    <!-- ============================ ANTREAN ============================ -->
+    <section class="view" id="view-antrean" data-view="antrean" aria-labelledby="title-antrean" hidden>
+      <div class="view-head">
+        <span class="eyebrow">ANTREAN BOTOL</span>
+        <h1 id="title-antrean">Botol yang menunggu arus.</h1>
+        <p class="lede">Botol tersegel di perangkat ini. Saat ada koneksi ke gateway GAMARASA, botol naik ke pelabuhan digital.</p>
+      </div>
+
+      <div class="card queue-summary">
+        <div class="queue-metrics">
+          <div><span>Menunggu</span><strong id="queueCount">0 botol</strong></div>
+          <div><span>Ukuran</span><strong id="queueBytes">0 B</strong></div>
+        </div>
+        <button class="btn btn-primary" id="uploadBtn" type="button" disabled>
+          <span data-icon="upload"></span>
+          <span id="uploadBtnText">Unggah sekarang</span>
+        </button>
+      </div>
+      <p class="queue-note" id="queueNote">Belum ada botol di antrean.</p>
+
+      <div class="queue-list" id="queueList"></div>
+
+      <div class="empty card" id="emptyQueue" hidden>
+        <span class="empty-icon" data-icon="inbox"></span>
+        <strong>Antrean masih kosong.</strong>
+        <span>Setiap botol yang kamu segel akan menunggu di sini sampai ada koneksi ke gateway GAMARASA.</span>
+        <button class="btn btn-ghost" type="button" data-goto="buat">
+          <span data-icon="bottlePlus"></span> Buat botol pertama
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================ BUAT BOTOL ============================ -->
+    <section class="view" id="view-buat" data-view="buat" aria-labelledby="title-buat" hidden>
+      <div class="view-head">
+        <span class="eyebrow">BOTOL BARU</span>
+        <h1 id="title-buat">Titipkan satu botol.</h1>
+        <p class="lede">Pesanmu disegel di perangkat ini, lalu berjalan bersama kapal dan orang baik, bukan menunggu sinyal.</p>
+      </div>
+
+      <form id="composeForm" class="stack-lg" novalidate>
+        <div class="card stack">
+          <div class="section-label">1 · Jenis botol</div>
+          <div class="segmented" id="channelGroup" role="group" aria-label="Jenis botol">
+            <button type="button" data-channel="PRIVATE" aria-pressed="false">Pribadi</button>
+            <button type="button" data-channel="PUBLIC_REPORT" aria-pressed="true">Laporan</button>
+            <button type="button" data-channel="ALERT" aria-pressed="false">Alert</button>
+          </div>
+          <p class="note" id="channelNote">Laporan dienkripsi ke kunci server GAMARASA. Kurir buta isi; server memoderasi sebelum terbit di peta.</p>
+
+          <div id="recipientField" class="field" hidden>
+            <label for="recipientCode">Kode botol penerima</label>
+            <input id="recipientCode" name="recipientCode" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="BA1…" aria-describedby="recipientHint">
+            <p class="hint" id="recipientHint">Minta kode BA1… dari penerima lewat jalur aman.</p>
+          </div>
+
+          <div id="reportFields" class="field">
+            <span class="label" id="categoryLabel">Kategori laporan</span>
+            <div class="chip-row" id="categoryGroup" role="group" aria-labelledby="categoryLabel">
+              <button type="button" class="chip-toggle" data-category="LOGISTIK" aria-pressed="true">Logistik</button>
+              <button type="button" class="chip-toggle" data-category="KESEHATAN" aria-pressed="false">Kesehatan</button>
+              <button type="button" class="chip-toggle" data-category="FASILITAS" aria-pressed="false">Fasilitas</button>
+              <button type="button" class="chip-toggle" data-category="KOMUNITAS" aria-pressed="false">Komunitas</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cTitle" id="titleLabel">Judul laporan</label>
+            <input id="cTitle" name="title" type="text" maxlength="90" autocomplete="off" placeholder="Air bersih mulai mengalir di dermaga">
+          </div>
+          <div class="field">
+            <label for="cText" id="textLabel">Ceritakan kondisi di lapangan</label>
+            <textarea id="cText" name="text" rows="4" maxlength="3000" placeholder="Apa yang terjadi, di mana, dan bantuan seperti apa yang dibutuhkan?"></textarea>
+            <p class="hint" id="textCount">0/3000 karakter</p>
+          </div>
+          <div class="field" id="actionField">
+            <label for="cAction">Ajakan aksi <span class="optional">(opsional)</span></label>
+            <input id="cAction" name="action" type="text" maxlength="240" autocomplete="off" placeholder="Kirim jadwal kapal atau tawarkan bantuan">
+          </div>
+        </div>
+
+        <div class="card stack">
+          <div class="section-label">2 · Prioritas &amp; asal</div>
+          <div class="segmented" id="priorityGroup" role="group" aria-label="Prioritas botol">
+            <button type="button" data-priority="1" aria-pressed="false">P1</button>
+            <button type="button" data-priority="2" aria-pressed="true">P2</button>
+            <button type="button" data-priority="3" aria-pressed="false">P3</button>
+          </div>
+          <p class="note" id="priorityNote">P2 · Layanan: distribusi, fasilitas, akses pangan, pendidikan, dan logistik.</p>
+          <div class="field">
+            <label for="originCorridor">Koridor asal</label>
+            <select id="originCorridor"></select>
+            <p class="hint">Hop log hanya mencatat ID koridor kasar dan waktu, bukan lokasi GPS presisi.</p>
+          </div>
+        </div>
+
+        <div class="card eta-card">
+          <span class="eta-eyebrow">ESTIMASI SAMPAI</span>
+          <strong class="eta-title" id="etaTitle">1–4 hari · kedaluwarsa 7 hari</strong>
+          <p class="eta-desc">Perkiraan berdasarkan jadwal kapal tipikal, bukan jaminan. Botol bisa terunggah lebih cepat bila ada kurir yang menyeberang.</p>
+          <div class="size-row">
+            <span>Ukuran payload</span>
+            <span id="sizeLabel">0 B / 500 KB</span>
+          </div>
+          <div class="size-bar"><span id="sizeBar"></span></div>
+          <p class="eta-foot" id="etaFoot">L=8 salinan awal · TTL 7 hari · mini proof-of-work 4 nol</p>
+          <p class="form-error" id="composeError" role="alert" hidden></p>
+          <button class="btn btn-cta" id="sealBtn" type="submit">
+            <span data-icon="bottlePlus"></span>
+            <span id="sealBtnText">Segel &amp; Kirim Laporan</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============================ RADAR ============================ -->
+    <section class="view" id="view-radar" data-view="radar" aria-labelledby="title-radar" hidden>
+      <div class="view-head">
+        <span class="eyebrow">RADAR SEKITAR</span>
+        <h1 id="title-radar">Cari kapal dan kurir di dekatmu.</h1>
+        <p class="lede">Saat dua perangkat BOTOL ARUS berdekatan, mereka bertukar amplop terenkripsi tanpa internet.</p>
+      </div>
+
+      <div class="card radar-card" id="radarCard">
+        <div class="radar-stage" aria-hidden="true">
+          <div class="radar-disc">
+            <span class="radar-ring r1"></span>
+            <span class="radar-ring r2"></span>
+            <span class="radar-ring r3"></span>
+            <span class="radar-sweep"></span>
+            <span class="radar-self"></span>
+            <span class="radar-blip blip-gateway" id="radarGatewayBlip"></span>
+            <span class="radar-blip blip-peer bp1"></span>
+            <span class="radar-blip blip-peer bp2"></span>
+            <span class="radar-blip blip-peer bp3"></span>
+          </div>
+        </div>
+        <div class="radar-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="radarStatusText">Memindai gateway…</span>
+        </div>
+        <p class="radar-honest">Browser tidak dapat memindai BLE. Di aplikasi Android, radar memakai BLE beacon dan Wi-Fi Direct untuk bertukar botol.</p>
+        <div class="switch-row">
+          <div>
+            <span class="switch-title" id="radarDemoLabel">Tampilkan contoh kapal</span>
+            <p class="hint">Simulasi UI untuk melihat tampilan radar saat ada kapal dan kurir di sekitar.</p>
+          </div>
+          <button class="switch" id="radarDemo" type="button" role="switch" aria-checked="false" aria-labelledby="radarDemoLabel"><span class="switch-thumb"></span></button>
+        </div>
+      </div>
+
+      <div class="section-bar">
+        <div>
+          <span class="eyebrow">NODE TERDETEKSI</span>
+          <h2>Jejaring di sekitar</h2>
+        </div>
+      </div>
+      <div class="radar-list" id="radarList"></div>
+    </section>
+
+    <!-- ============================ PROFIL ============================ -->
+    <section class="view" id="view-profil" data-view="profil" aria-labelledby="title-profil" hidden>
+      <div class="view-head">
+        <span class="eyebrow">PROFIL KONTRIBUTOR</span>
+        <h1 id="title-profil">Atur peranmu di arus.</h1>
+        <p class="lede">Kendalikan kapan perangkatmu menjadi kurir, seberapa besar cache, dan dari koridor mana botol berangkat.</p>
+      </div>
+
+      <div class="card profile-card">
+        <div class="avatar" id="avatar" aria-hidden="true">WB</div>
+        <div class="profile-main field">
+          <label for="aliasInput">Nama panggilan</label>
+          <div class="input-row">
+            <input id="aliasInput" type="text" maxlength="40" autocomplete="nickname" value="Warga Baru">
+            <button class="btn btn-dark btn-sm" id="saveAliasBtn" type="button" disabled>Simpan</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="section-label">Identitas &amp; kode botol</div>
+        <div class="code-box">
+          <code id="myRecipientCode">Menyiapkan kunci…</code>
+          <button class="icon-btn" id="copyCodeBtn" type="button" aria-label="Salin kode botol">
+            <span data-icon="copy"></span>
+          </button>
+        </div>
+        <p class="hint">Kode ini hanya berisi kunci publik X25519. Bagikan agar orang bisa mengirim botol pribadi kepadamu. Untuk demo web, kunci disimpan di browser ini.</p>
+      </div>
+
+      <div class="card dark-card stack">
+        <div class="dark-head">
+          <div>
+            <span class="dark-eyebrow">MODE BERLAYAR</span>
+            <strong id="sailingTitle">Perangkatmu sedang siaga.</strong>
+          </div>
+          <span class="pill" id="sailingPill">Mati</span>
+        </div>
+        <p class="dark-desc" id="sailingDesc">Aktifkan saat naik kapal, menunggu di dermaga, atau berada di pelabuhan transit. Tanpa mode ini, botol hanya tersimpan di perangkatmu.</p>
+        <div class="dark-metrics">
+          <div><strong id="metricActive">0</strong><span>Antrean</span></div>
+          <div><strong id="metricSent">0</strong><span>Terkirim</span></div>
+          <div><strong id="metricCache">0 B</strong><span id="metricCacheLabel">Cache · 50 MB</span></div>
+        </div>
+        <button class="btn btn-on-dark" id="sailingBtn" type="button">Mulai Mode Berlayar</button>
+        <p class="dark-foot">Di browser ini, mode berlayar mengatur status relay. Pemindaian BLE dan Wi-Fi Direct berjalan di aplikasi Android.</p>
+      </div>
+
+      <div class="card stack">
+        <div class="section-label">Preferensi relay &amp; penyimpanan</div>
+        <div class="range-field">
+          <div class="range-head">
+            <label for="ttlRange">Masa hidup botol (TTL)</label>
+            <output id="ttlOut" for="ttlRange">7 hari</output>
+          </div>
+          <input id="ttlRange" type="range" min="7" max="14" step="1" value="7">
+        </div>
+        <div class="range-field">
+          <div class="range-head">
+            <label for="quotaRange">Batas penyimpanan cache</label>
+            <output id="quotaOut" for="quotaRange">50 MB</output>
+          </div>
+          <p class="hint">Jika terlampaui, botol P3 lalu P2 dibuang lebih dulu.</p>
+          <input id="quotaRange" type="range" min="10" max="200" step="10" value="50">
+        </div>
+        <div class="range-field">
+          <div class="range-head">
+            <label for="batteryRange">Baterai minimum untuk relay</label>
+            <output id="batteryOut" for="batteryRange">20%</output>
+          </div>
+          <p class="hint">Di bawah ambang ini relay pasif dijeda dan botol prioritas rendah dibuang lebih dulu.</p>
+          <input id="batteryRange" type="range" min="10" max="50" step="5" value="20">
+        </div>
+        <div class="switch-row">
+          <div>
+            <span class="switch-title" id="cellularLabel">Izinkan unggah via kuota seluler</span>
+            <p class="hint" id="cellularHint">Matikan untuk menghemat kuota. Saat mati, gateway hanya mengunggah lewat Wi-Fi.</p>
+          </div>
+          <button class="switch" id="cellularSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="cellularLabel"><span class="switch-thumb"></span></button>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="section-label">Server GAMARASA</div>
+        <dl class="kv">
+          <div><dt>URL server</dt><dd id="serverUrl">—</dd></div>
+          <div><dt>Status</dt><dd id="serverStatus">—</dd></div>
+          <div><dt>Kunci server</dt><dd class="mono" id="serverKey">—</dd></div>
+          <div><dt>Profil kunci</dt><dd id="serverProfile">—</dd></div>
+        </dl>
+        <a class="btn btn-ghost" href="/" target="_blank" rel="noopener">
+          <span data-icon="globe"></span> Buka peta publik GAMARASA
+        </a>
+      </div>
+
+      <p class="disclaimer">
+        <span data-icon="shield"></span>
+        <span>BOTOL ARUS adalah pelengkap, bukan pengganti radio maritim atau satelit untuk keadaan darurat real-time. Belum ada audit keamanan independen.</span>
+      </p>
+    </section>
+  </main>
+
+  <!-- ============================ DOCK ============================ -->
+  <nav class="dock-wrap" aria-label="Navigasi utama">
+    <div class="dock" id="dock">
+      <span class="dock-indicator" id="dockIndicator" aria-hidden="true"></span>
+      <button class="dock-item" id="tab-peta" type="button" data-tab="peta" aria-label="Peta" aria-current="page">
+        <span class="dock-icon" data-icon="map" aria-hidden="true"></span>
+        <span class="dock-label">Peta</span>
+      </button>
+      <button class="dock-item" id="tab-antrean" type="button" data-tab="antrean" aria-label="Antrean">
+        <span class="dock-icon" data-icon="inbox" aria-hidden="true"></span>
+        <span class="dock-badge" id="dockBadge" hidden aria-hidden="true"></span>
+        <span class="dock-label">Antrean</span>
+      </button>
+      <button class="dock-cta" id="tab-buat" type="button" data-tab="buat" aria-label="Buat Botol">
+        <span class="dock-cta-circle">
+          <span class="dock-icon" data-icon="bottlePlus" aria-hidden="true"></span>
+        </span>
+        <span class="dock-label">Buat Botol</span>
+      </button>
+      <button class="dock-item" id="tab-radar" type="button" data-tab="radar" aria-label="Radar">
+        <span class="dock-icon" data-icon="radar" aria-hidden="true"></span>
+        <span class="dock-label">Radar</span>
+      </button>
+      <button class="dock-item" id="tab-profil" type="button" data-tab="profil" aria-label="Profil">
+        <span class="dock-icon" data-icon="user" aria-hidden="true"></span>
+        <span class="dock-label">Profil</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ============================ INFO SHEET ============================ -->
+  <dialog id="infoDialog" class="sheet" aria-labelledby="infoTitle">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div>
+        <span class="eyebrow">RINGKASAN HARI INI</span>
+        <h2 id="infoTitle">Info jaringan</h2>
+      </div>
+      <button class="icon-btn" id="closeInfoBtn" type="button" aria-label="Tutup info">
+        <span data-icon="x"></span>
+      </button>
+    </div>
+    <dl class="kv">
+      <div><dt>Gateway GAMARASA</dt><dd id="infoGateway">—</dd></div>
+      <div><dt>Bundle diterima</dt><dd id="infoReceived">—</dd></div>
+      <div><dt>Laporan terbit</dt><dd id="infoPublished">—</dd></div>
+      <div><dt>Menunggu moderasi</dt><dd id="infoPending">—</dd></div>
+      <div><dt>Antrean perangkat</dt><dd id="infoQueue">—</dd></div>
+      <div><dt>Kunci server</dt><dd class="mono" id="infoKey">—</dd></div>
+      <div><dt>Protokol</dt><dd id="infoProtocol">—</dd></div>
+    </dl>
+    <div class="sheet-actions">
+      <button class="btn btn-primary" id="infoQueueBtn" type="button">
+        <span data-icon="inbox"></span> Buka antrean
+      </button>
+      <a class="btn btn-ghost" href="/" target="_blank" rel="noopener">
+        <span data-icon="globe"></span> Peta publik
+      </a>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin></script>
+  <script type="module" src="/app/app.js?v=1"></script>
+</body>
+</html>
