@@ -17,7 +17,7 @@ android {
 
         // Kunci publik server X25519 (base64, 32 byte mentah).
         // Ganti dengan keluaran `npm run generate-keys` jika memakai kunci server baru.
-        buildConfigField("String", "SERVER_PUBLIC_KEY", "\"FsdxpRsbf+OgVUwSvOncBM8dI+h8Qi15trFm2ShKeDI=\"")
+        buildConfigField("String", "SERVER_PUBLIC_KEY", "\"0sOK2pLalCi9MAKdGKGQBPgSlO13k9CyixAjZs3vWlw=\"")
         // 10.0.2.2 adalah localhost komputer dari emulator Android.
         // Di HP fisik, ganti ke http://<IP-LAN-komputer>:8787 atau URL HTTPS server.
         buildConfigField("String", "DEFAULT_SERVER_URL", "\"http://10.0.2.2:8787\"")

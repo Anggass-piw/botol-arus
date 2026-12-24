@@ -10,7 +10,7 @@ import id.botolarus.app.ui.theme.BotolTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(statusBarStyle = androidx.activity.SystemBarStyle.light(0, 0))
         val engine = (application as BotolArusApp).engine
         setContent {
             BotolTheme {
